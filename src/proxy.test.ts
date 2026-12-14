@@ -218,3 +218,79 @@ describe('proxy — fail-safe', () => {
     expect(response.status).toBe(200)
   })
 })
+
+describe('proxy — dual-run com o ZOOT (CLAUDE.md §7.4)', () => {
+  const INGEST = 'https://ingest.example/v1/batches'
+  let ingest: { events: Record<string, unknown>[] }[] = []
+
+  /** Chave Ed25519 descartável, no formato de ZOOT_SITE_KEY. */
+  async function throwawayKey() {
+    const pair = (await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])) as CryptoKeyPair
+    const pkcs8 = await crypto.subtle.exportKey('pkcs8', pair.privateKey)
+    return Buffer.from(pkcs8).toString('base64')
+  }
+
+  /** Recarrega o proxy com (ou sem) as variáveis do ZOOT e um fetch por destino. */
+  async function load(configured: boolean) {
+    ingest = []
+    if (configured) {
+      vi.stubEnv('ZOOT_INGEST_URL', INGEST)
+      vi.stubEnv('ZOOT_SITE_KEY', await throwawayKey())
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: URL | RequestInfo, init?: RequestInit) => {
+        const req = new Request(input, init)
+        if (req.url === INGEST) {
+          ingest.push(JSON.parse(await req.text()))
+          return new Response(null, { status: 202 })
+        }
+        if (req.url.startsWith('https://www.google-analytics.com/')) {
+          sent.push({ url: req.url, body: JSON.parse(await req.text()) })
+          return new Response('', { status: 204 })
+        }
+        // Feeds de IP dos fornecedores: indisponíveis aqui, então o hit fica
+        // sem verificação de faixa — e sem IP completo.
+        return new Response('', { status: 404 })
+      })
+    )
+    vi.resetModules()
+    proxyModule = await import('./proxy')
+  }
+
+  it('reports a declared agent to ZOOT, with only the network prefix, and GA4 still gets its event', async () => {
+    await load(true)
+
+    await run(request('/blog/inp-nextjs', { 'user-agent': GPT_BOT, 'x-real-ip': '203.0.113.9' }))
+
+    expect(onlyEvent().params).toMatchObject({ bot_name: 'GPTBot' })
+    expect(ingest).toHaveLength(1)
+    const events = ingest[0].events
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      agent_id: 'gptbot',
+      path: '/blog/inp-nextjs',
+      ip_prefix: '203.0.113.0/24',
+      collector: 'next-proxy',
+    })
+    // Fora de uma faixa publicada pelo fornecedor, o IP completo nunca sai.
+    expect(events[0].ip).toBeUndefined()
+  })
+
+  it('never reports browser traffic to ZOOT', async () => {
+    await load(true)
+
+    await run(request('/', { 'user-agent': CHROME, 'x-real-ip': '203.0.113.9' }))
+
+    expect(ingest).toHaveLength(0)
+  })
+
+  it('sends nothing to ZOOT without its variables (preview, local)', async () => {
+    await load(false)
+
+    await run(request('/', { 'user-agent': GPT_BOT, 'x-real-ip': '203.0.113.9' }))
+
+    expect(ingest).toHaveLength(0)
+    expect(sent).toHaveLength(1)
+  })
+})
