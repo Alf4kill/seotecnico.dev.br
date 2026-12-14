@@ -41,7 +41,7 @@ export default function EnglishPrivacyPolicyPage() {
       </h1>
 
       <p className="mt-4 text-sm text-muted">
-        Updated <time dateTime={PRIVACY_POLICY_UPDATED}>October 18, 2026</time>.
+        Updated <time dateTime={PRIVACY_POLICY_UPDATED}>December 13, 2026</time>.
       </p>
 
       <div className="rich-text mt-10 max-w-[68ch]">
@@ -99,8 +99,27 @@ export default function EnglishPrivacyPolicyPage() {
           lasting identifier. When a request claims to come from a known
           crawler, the IP address is compared <strong>on the spot, in
           memory</strong>, with the network ranges published by the vendor
-          itself, only to check the claim; what is recorded is the verdict,
-          never the address.
+          itself, only to check the claim; what goes to that analytics property
+          is the verdict, never the address.
+        </p>
+        <p>
+          <strong>AI crawler records in ZOOT.</strong> Requests that declare
+          themselves as known AI crawlers (through the <em>user agent</em>)
+          are also recorded in ZOOT, a measurement service run by the
+          site&rsquo;s author and hosted on Cloudflare, to study how those
+          crawlers read the content. Requests from ordinary browsers do not go
+          to ZOOT. For each crawler request, ZOOT records the date and time,
+          the page&rsquo;s domain and path (without parameters, except{' '}
+          <code>utm_source</code>), the method, the <em>user agent</em>, the{' '}
+          <code>Accept</code> and <code>Signature-Agent</code> headers, the
+          referring domain (from the <code>Referer</code>, without the path),
+          the crawler&rsquo;s name and the verification level. Of the IP
+          address, only the truncated subnet goes (/24 for IPv4, /48 for
+          IPv6), <strong>except</strong> when the address is inside a network
+          range published by the crawler&rsquo;s own vendor: then the full IP
+          is recorded, because the vendor made that address public, and it is
+          deleted after 90 days, leaving only the subnet. None of this uses
+          cookies, is sold or is shared.
         </p>
         <p>
           <strong>One exception: the lab pages with secret addresses</strong>{' '}
@@ -114,8 +133,8 @@ export default function EnglishPrivacyPolicyPage() {
           if any, are also recorded. The IP address is still not recorded.
         </p>
         <p>
-          This count is aggregated and anonymous, does not identify you
-          individually and does not depend on the consent banner. It is
+          These records are about requests, not people: they do not identify
+          you individually and do not depend on the consent banner. It is
           described here because a site whose premise is transparent
           measurement should say everything it measures.
         </p>
@@ -134,7 +153,8 @@ export default function EnglishPrivacyPolicyPage() {
         <p>
           The LGPD gives you rights such as confirmation of processing, access,
           correction and deletion of personal data. Since this site keeps no
-          personal database of its own, the only relevant processing is the
+          personal database of its own (ZOOT records requests from automated
+          crawlers, not from visitors), the only relevant processing is the
           Google Analytics traffic statistics, which are aggregated and do not
           identify you individually.
         </p>

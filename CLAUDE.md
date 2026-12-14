@@ -306,6 +306,29 @@ All custom events pushed via a typed `dataLayer` helper in
   checklist after its PR merges: an owner action that cannot be done in the
   PR goes to the single list in `docs/README.md`, and nowhere else.
 
+### 7.4 ZOOT (AI-crawler telemetry, owner decision 2026-12-13)
+
+`src/proxy.ts` also reports requests that declare an AI agent to ZOOT, the
+owner's own measurement service (private repository `Alf4kill/zoot`, running
+on Cloudflare's free plan). It is not a paid service and not a database of
+visitors, so it does not conflict with §13; this paragraph is the explicit
+exception that §13 and §7 need.
+
+- **Only requests whose User-Agent declares a catalogue AI agent** go to
+  ZOOT. Browsers and other traffic never do. No cookie is read or set.
+- **Fields:** the closed list in ZOOT's `HIT_EVENT_FIELDS`: time, host, path
+  (no query string; `utm_source` alone), method, User-Agent, agent id,
+  verification level, `Accept`, `Signature-Agent`, the Referer's host only,
+  and the client network as a /24 (IPv4) or /48 (IPv6) prefix.
+- **Full IP only at levels 3 and 4:** the address is inside a range the
+  vendor itself publishes (ZOOT ADR 0006). It is deleted after 90 days and
+  only the prefix stays. Levels 0 to 2 never send the full IP.
+- **Secrets:** `ZOOT_INGEST_URL` and `ZOOT_SITE_KEY` (Ed25519 private key)
+  live only in Vercel environment variables (§14).
+- **Rules live in ZOOT.** A change to what is sent is a ZOOT issue first and
+  a PR here second; `/politica-de-privacidade` and `/en/privacy-policy`
+  change in the same PR as any change to the fields.
+
 ---
 
 ## 8. Testing requirements
@@ -516,7 +539,8 @@ A page or feature is DONE only when:
 
 ## 13. Out of scope (do NOT build)
 
-- User accounts, logins, databases with personal data
+- User accounts, logins, databases with personal data (the ZOOT
+  telemetry in §7.4 records AI-crawler requests, not visitors)
 - Paid services of any kind beyond the domain
 - CMS integrations
 - Blog content outside the niche: content SEO, link building, general

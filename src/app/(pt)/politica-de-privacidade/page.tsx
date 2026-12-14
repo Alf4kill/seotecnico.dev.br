@@ -34,7 +34,7 @@ export default function PoliticaDePrivacidadePage() {
       </h1>
 
       <p className="mt-4 text-sm text-muted">
-        Atualizada em <time dateTime={PRIVACY_POLICY_UPDATED}>18 de outubro de 2026</time>.
+        Atualizada em <time dateTime={PRIVACY_POLICY_UPDATED}>13 de dezembro de 2026</time>.
       </p>
 
       <div className="rich-text mt-10 max-w-[68ch]">
@@ -92,8 +92,27 @@ export default function PoliticaDePrivacidadePage() {
           identificador durável. Quando uma requisição alega ser de um
           rastreador conhecido, o endereço IP é comparado <strong>na hora, em
           memória</strong>, com as faixas de rede publicadas pelo próprio
-          fornecedor, apenas para verificar a alegação; o que se registra é o
-          veredito, nunca o endereço.
+          fornecedor, apenas para verificar a alegação; o que vai para essa
+          propriedade de análise é o veredito, nunca o endereço.
+        </p>
+        <p>
+          <strong>Registro de rastreadores de IA no ZOOT.</strong> As
+          requisições que se declaram rastreadores de IA conhecidos (pelo{' '}
+          <em>user agent</em>) também são registradas no ZOOT, um serviço de
+          medição do próprio autor do site, hospedado na Cloudflare, para
+          estudar como esses rastreadores leem o conteúdo. Requisições de
+          navegadores comuns não vão para o ZOOT. Para cada requisição de
+          rastreador são registrados a data e a hora, o domínio e o caminho
+          da página (sem parâmetros, exceto <code>utm_source</code>), o
+          método, o <em>user agent</em>, os cabeçalhos <code>Accept</code> e{' '}
+          <code>Signature-Agent</code>, o domínio de origem (do{' '}
+          <code>Referer</code>, sem o caminho), o nome do rastreador e o nível
+          de verificação. Do endereço IP vai só a sub-rede truncada (/24 em
+          IPv4, /48 em IPv6), <strong>exceto</strong> quando o endereço está
+          numa faixa de rede publicada pelo próprio fornecedor do rastreador:
+          aí o IP completo é registrado, porque é um endereço que o fornecedor
+          tornou público, e é apagado depois de 90 dias, ficando só a
+          sub-rede. Nada disso usa cookies, é vendido ou é compartilhado.
         </p>
         <p>
           <strong>Uma exceção: as páginas de laboratório de endereço secreto</strong>{' '}
@@ -107,8 +126,9 @@ export default function PoliticaDePrivacidadePage() {
           em alguma. O endereço IP continua não sendo registrado.
         </p>
         <p>
-          Essa contagem é agregada e anônima, não identifica você
-          individualmente e não depende do banner de consentimento. Está
+          Esses registros tratam de requisições, não de pessoas: não
+          identificam você individualmente e não dependem do banner de
+          consentimento. Está
           descrita aqui porque um site cuja proposta é medição transparente
           deve dizer tudo o que mede.
         </p>
@@ -127,8 +147,10 @@ export default function PoliticaDePrivacidadePage() {
         <p>
           A LGPD garante a você direitos como confirmação de tratamento,
           acesso, correção e eliminação de dados pessoais. Como este site não
-          mantém base de dados pessoais própria, o único tratamento relevante é
-          a estatística de audiência do Google Analytics, que é agregada e não
+          mantém base de dados pessoais própria (o ZOOT registra requisições
+          de rastreadores automatizados, não de visitantes), o único
+          tratamento relevante é a estatística de audiência do Google
+          Analytics, que é agregada e não
           identifica você individualmente.
         </p>
 
