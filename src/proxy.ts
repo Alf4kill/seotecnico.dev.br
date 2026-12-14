@@ -6,6 +6,7 @@ import { trapChannel } from '@/lib/lab-traps'
 import { hasBrowserFetchMetadata } from '@/lib/fetch-metadata'
 import { acceptsMarkdown } from '@/lib/content-negotiation'
 import { controlProbeForPath, isControlPath, labHitId, labHitParams } from '@/lib/lab-probes'
+import { createZootCollector } from '../vendor/zoot/next/index.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Telemetria de requisições (docs/measurement-plan.md → `ai_crawler_hit`;
@@ -228,11 +229,45 @@ async function reportHit(request: NextRequest): Promise<void> {
   })
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ZOOT (CLAUDE.md §7.4): dual-run com o GA4 acima, para comparar as contagens
+// (ZOOT issue #26). O coletor é uma cópia compilada em vendor/zoot/ (ZOOT ADR
+// 0010) — nunca editar lá; atualizar com `pnpm vendor:collector` no ZOOT.
+//
+// Só vai ao ZOOT o que tem UA de agente do catálogo do ZOOT; navegador nunca.
+// No request ele só lê o UA; feed de IP, assinatura e envio rodam no
+// `waitUntil`, com timeout curto e pausa automática se o ingest recusar.
+// Sem as duas variáveis (preview, local) o coletor não existe e nada sai.
+// IP completo só sai quando cai numa faixa publicada pelo fornecedor (nível
+// 3/4); nos outros casos, só o prefixo /24 ou /48 — é o que a política de
+// privacidade promete.
+// ─────────────────────────────────────────────────────────────────────────────
+const zoot = zootCollector()
+
+function zootCollector() {
+  const ingestUrl = process.env.ZOOT_INGEST_URL
+  const siteKey = process.env.ZOOT_SITE_KEY
+  if (!ingestUrl || !siteKey) return undefined
+  return createZootCollector<NextRequest>({
+    ingestUrl,
+    siteKey,
+    domain: 'seotecnico.dev.br',
+    // Mesmo motivo do reportHit: `x-real-ip` vem da conexão, escrito pela
+    // Vercel; o X-Forwarded-For o cliente influencia.
+    clientIp: (request) => request.headers.get('x-real-ip'),
+  })
+}
+
 export function proxy(request: NextRequest, event: NextFetchEvent) {
   // `event.waitUntil` e não um fetch solto: a invocação pode ser encerrada
   // assim que a resposta sai, matando a promise no meio.
   // `.catch` obrigatório — telemetria nunca pode derrubar um request.
   event.waitUntil(reportHit(request).catch(() => {}))
+  // O coletor não lança, mas telemetria nunca derruba um request: try mesmo
+  // assim, ao custo de nada.
+  try {
+    zoot?.(request, event)
+  } catch {}
 
   const response = NextResponse.next()
   // Controle positivo (§4.6): um page.tsx não define headers de resposta, e o

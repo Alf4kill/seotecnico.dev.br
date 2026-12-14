@@ -23,6 +23,9 @@ const eslintConfig = defineConfig([
     "coverage/**",
     // Build da fixture de scripts/next-notfound-status.mjs (gerado, gitignored).
     "audits/**/.next/**",
+    // Compiled copy of the ZOOT collector (CLAUDE.md §7.4): generated in ZOOT,
+    // never edited here.
+    "vendor/**",
   ]),
 ]);
 

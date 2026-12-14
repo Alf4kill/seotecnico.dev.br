@@ -68,6 +68,18 @@ Remove a line in the PR that does it.
   - *H14 denominator:* same period, no filter; rows `has_sec_fetch`,
     `ua_class`.
 
+**ZOOT dual-run** (`CLAUDE.md` §7.4; steps in ZOOT's
+`docs/integracao-seotecnico.md`). Until both variables exist, `src/proxy.ts`
+sends nothing to ZOOT.
+- In ZOOT: deploy the ingest to production; `pnpm site-key` for this site;
+  register `seotecnico.dev.br` in the production D1, checking the public key's
+  SHA-256 through a second channel.
+- Vercel → Settings → Environment Variables, Production only:
+  `ZOOT_INGEST_URL` and `ZOOT_SITE_KEY` (the private key; never
+  `NEXT_PUBLIC_`). Add both names, empty, to `.env.example`.
+- After 7 whole days: the parity export (GA4 crawler property, Date ×
+  `bot_name` × Event count) for `pnpm parity` in ZOOT.
+
 **Vercel storage** (Deployment Storage at 7.79 of 10 GB on 2026-11-22, which
 blocks a second project on the Hobby account)
 - Project → Settings → Deployment Retention Policy: shortest windows for
