@@ -143,7 +143,8 @@ hash of the /24 (v4) or /48 (v6)**, with the salt derived from
 `SHA-256(secret + "YYYY-MM")` so it rotates monthly with zero storage and cannot
 accumulate into a durable identifier. That is enough to link a trap hit to a
 `/robots.txt` fetch in the same month and not enough to identify anyone.
-`/politica-de-privacidade` says all of this in plain Portuguese.
+`/politica-de-privacidade` says all of this in plain Portuguese, the ZOOT
+exception below included.
 
 **One exception, since 2026-09-27: the secret probe pages (§4.7).** On
 `/lab/<probe>` only, the raw `User-Agent`, `Accept` and `Accept-Language`
@@ -152,6 +153,16 @@ country and the published feed the address falls in. Those URLs are unlinked
 and known only to the assistants under test and the owner, so the headers
 describe a vendor's fetcher, not a visitor. The address still never leaves the
 server.
+
+**Second exception, since 2026-12-13: ZOOT (CLAUDE.md §7.4).** Requests whose
+User-Agent declares a catalogue AI agent are also reported, server-side, to
+ZOOT, the owner's own measurement service. That report carries the raw
+`User-Agent`, `Accept` and `Signature-Agent` headers, the path (no query string
+but `utm_source`), the Referer's host and the network as a /24 or /48 prefix.
+The full address goes only when it is inside a range the vendor itself
+publishes (ZOOT's levels 3 and 4), and ZOOT deletes it after 90 days, keeping
+the prefix. Browser traffic is never reported. `net_id` and the GA4 pipeline
+above are unchanged.
 
 **Extended for the client-side probe (v2, §2.5).** A script that runs in the
 visitor's browser is a different kind of collection from counting a request
